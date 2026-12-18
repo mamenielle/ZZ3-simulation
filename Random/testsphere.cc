@@ -2,8 +2,37 @@
 #include <iomanip>
 #include <iostream>
 #include <string>
+#include <vector>
 
 #include "CLHEP/Random/MTwistEngine.h"
+
+double mean(const std::vector<double>& values)
+{
+    if (values.empty()) return 0.0;
+    double sum = 0.0;
+    for (double v : values) sum += v;
+    return sum / static_cast<double>(values.size());
+}
+
+// Variance empirique corrigée (division par n - 1)
+double variance(const std::vector<double>& values)
+{
+    const std::size_t n = values.size();
+    if (n < 2) return 0.0;
+
+    const double m = mean(values);
+    double sum = 0.0;
+    for (double v : values) sum += (v - m) * (v - m);
+    return sum / static_cast<double>(n - 1);
+}
+
+// Demi-largeur de l'intervalle de confiance sur la moyenne
+double confidenceInterval(const std::vector<double>& values, double z = 1.96)
+{
+    const std::size_t n = values.size();
+    if (n < 2) return 0.0;
+    return z * std::sqrt(variance(values) / static_cast<double>(n));
+}
 
 int main(int argc, char * argv[])
 {
